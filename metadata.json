@@ -1,0 +1,6 @@
+{
+  "name": "AI Smart Inventory Expiry and Waste Predictor",
+  "description": "Smart grocery inventory management dashboard that tracks expiry dates, calculates deterministic waste-risk scores, manages daily sales and CSV imports, and delivers Gemini AI recommendations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
