@@ -1,5 +1,18 @@
 # AI Smart Inventory Expiry and Waste Predictor (`shelf-sense-ai`)
 
+## 🚀 Live Demo
+
+**Try ShelfSense AI:** http://3.106.194.224
+
+ShelfSense AI is deployed on AWS EC2. Open the live application directly in your browser — no installation required.
+
+### Tech Stack
+- React + TypeScript
+- Node.js + Express
+- SQLite
+- Google Gemini API
+- AWS EC2 + Nginx
+  
 A full-stack grocery inventory management and waste-prediction web application built with React, TypeScript, Node.js, Express, SQLite, and the Google Gemini API.
 
 ## Architecture
