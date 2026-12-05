@@ -7,6 +7,14 @@ coverage/
 .env*
 !.env.example
 data/
+backups/
+*.bak
 *.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.p12
+*.pfx

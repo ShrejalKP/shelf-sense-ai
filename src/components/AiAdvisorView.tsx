@@ -311,6 +311,34 @@ export function AiAdvisorView({ products, refreshKey = 0, onAnalysisUpdated }: A
                                   Suggested Markdown: {rec.suggestedDiscountPercent}% off
                                 </span>
                               )}
+                              {rec.level1NormalMarkdown?.applicable &&
+                                rec.level1NormalMarkdown.recommendedPriceInr !== null &&
+                                rec.level1NormalMarkdown.expectedProfitPerUnitInr !== null && (
+                                  <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-300 tabular-nums">
+                                    L1: {formatCurrency(rec.level1NormalMarkdown.recommendedPriceInr)} (+{formatCurrency(rec.level1NormalMarkdown.expectedProfitPerUnitInr)})
+                                  </span>
+                                )}
+                              {rec.level2MinProfitClearance?.applicable &&
+                                rec.level2MinProfitClearance.recommendedPriceInr !== null &&
+                                rec.level2MinProfitClearance.expectedProfitPerUnitInr !== null && (
+                                  <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-300 tabular-nums">
+                                    L2: {formatCurrency(rec.level2MinProfitClearance.recommendedPriceInr)} (+{formatCurrency(rec.level2MinProfitClearance.expectedProfitPerUnitInr)})
+                                  </span>
+                                )}
+                              {rec.level3EmergencyLossClearance && (
+                                <span
+                                  className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium ${
+                                    rec.level3EmergencyLossClearance.applicable
+                                      ? 'border-rose-500/35 bg-rose-500/10 text-rose-300'
+                                      : 'border-slate-700 bg-slate-800/70 text-slate-300'
+                                  }`}
+                                >
+                                  <AlertTriangle className="h-3 w-3" />
+                                  {rec.level3EmergencyLossClearance.applicable
+                                    ? 'L3: Emergency Last-Resort Option'
+                                    : 'L3: Not Needed'}
+                                </span>
+                              )}
                             </div>
                             <p className="text-sm text-slate-300">{rec.whyAtRisk}</p>
                           </div>
@@ -351,6 +379,288 @@ export function AiAdvisorView({ products, refreshKey = 0, onAnalysisUpdated }: A
                                   </span>
                                 </div>
                               </div>
+
+                              {(rec.level1NormalMarkdown || rec.level2MinProfitClearance) && (
+                                <div className="mt-3 grid grid-cols-1 gap-3 text-xs md:grid-cols-2">
+                                  {rec.level1NormalMarkdown && (
+                                    <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/[0.05] p-3.5">
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="font-semibold text-emerald-300">
+                                          {rec.level1NormalMarkdown.label}
+                                        </span>
+                                        {rec.level1NormalMarkdown.applicable &&
+                                        rec.level1NormalMarkdown.discountPercent !== null ? (
+                                          <span className="rounded border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-200 tabular-nums">
+                                            {rec.level1NormalMarkdown.discountPercent > 0
+                                              ? `${rec.level1NormalMarkdown.discountPercent}% off`
+                                              : 'Regular Price'}
+                                          </span>
+                                        ) : (
+                                          <span className="rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                                            Unavailable
+                                          </span>
+                                        )}
+                                      </div>
+                                      {rec.level1NormalMarkdown.applicable &&
+                                        rec.level1NormalMarkdown.recommendedPriceInr !== null &&
+                                        rec.level1NormalMarkdown.expectedProfitPerUnitInr !== null && (
+                                          <div className="mt-2 grid grid-cols-3 gap-2 rounded border border-emerald-500/20 bg-slate-950/60 px-2.5 py-2 font-mono tabular-nums">
+                                            <div>
+                                              <span className="block text-[10px] text-slate-400">Selling Price</span>
+                                              <span className="text-slate-100">
+                                                {formatCurrency(rec.level1NormalMarkdown.recommendedPriceInr)}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="block text-[10px] text-slate-400">Purchase Cost</span>
+                                              <span className="text-slate-300">
+                                                {formatCurrency(rec.level1NormalMarkdown.purchaseCostInr)}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="block text-[10px] text-slate-400">Profit / unit</span>
+                                              <span className="text-emerald-300">
+                                                +{formatCurrency(rec.level1NormalMarkdown.expectedProfitPerUnitInr)}
+                                              </span>
+                                            </div>
+                                          </div>
+                                        )}
+                                      <p className="mt-2 leading-relaxed text-slate-300">
+                                        {rec.level1NormalMarkdown.guidance}
+                                      </p>
+                                    </div>
+                                  )}
+
+                                  {rec.level2MinProfitClearance && (
+                                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/[0.05] p-3.5">
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="font-semibold text-amber-300">
+                                          {rec.level2MinProfitClearance.label}
+                                        </span>
+                                        {rec.level2MinProfitClearance.applicable &&
+                                        rec.level2MinProfitClearance.discountPercent !== null ? (
+                                          <span className="rounded border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-200 tabular-nums">
+                                            {rec.level2MinProfitClearance.discountPercent}% off
+                                          </span>
+                                        ) : (
+                                          <span className="rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                                            Unavailable / Not Needed
+                                          </span>
+                                        )}
+                                      </div>
+                                      {rec.level2MinProfitClearance.applicable &&
+                                        rec.level2MinProfitClearance.recommendedPriceInr !== null &&
+                                        rec.level2MinProfitClearance.expectedProfitPerUnitInr !== null && (
+                                          <div className="mt-2 grid grid-cols-3 gap-2 rounded border border-amber-500/20 bg-slate-950/60 px-2.5 py-2 font-mono tabular-nums">
+                                            <div>
+                                              <span className="block text-[10px] text-slate-400">Selling Price</span>
+                                              <span className="text-slate-100">
+                                                {formatCurrency(rec.level2MinProfitClearance.recommendedPriceInr)}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="block text-[10px] text-slate-400">Purchase Cost</span>
+                                              <span className="text-slate-300">
+                                                {formatCurrency(rec.level2MinProfitClearance.purchaseCostInr)}
+                                              </span>
+                                            </div>
+                                            <div>
+                                              <span className="block text-[10px] text-slate-400">Profit / unit</span>
+                                              <span className="text-amber-300">
+                                                +{formatCurrency(rec.level2MinProfitClearance.expectedProfitPerUnitInr)}
+                                              </span>
+                                            </div>
+                                          </div>
+                                        )}
+                                      <p className="mt-2 leading-relaxed text-slate-300">
+                                        {rec.level2MinProfitClearance.guidance}
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              {rec.alternativeActions && rec.alternativeActions.length > 0 && (
+                                <div className="mt-3 rounded-lg border border-violet-500/25 bg-violet-500/[0.04] p-3.5 text-xs">
+                                  <span className="block font-semibold text-violet-300">
+                                    Alternative Actions Before Any Loss-Making Clearance
+                                  </span>
+                                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-300">
+                                    {rec.alternativeActions.map((alt, altIdx) => (
+                                      <li key={altIdx}>{alt}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              {rec.level3EmergencyLossClearance && (
+                                <div
+                                  className={`mt-3 rounded-lg border p-4 text-xs ${
+                                    rec.level3EmergencyLossClearance.applicable
+                                      ? 'border-rose-500/45 bg-rose-950/30'
+                                      : 'border-slate-700/80 bg-slate-950/60'
+                                  }`}
+                                >
+                                  <div
+                                    className={`flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 ${
+                                      rec.level3EmergencyLossClearance.applicable
+                                        ? 'border-rose-500/25'
+                                        : 'border-slate-800'
+                                    }`}
+                                  >
+                                    <div
+                                      className={`flex items-center gap-2 font-semibold ${
+                                        rec.level3EmergencyLossClearance.applicable ? 'text-rose-200' : 'text-slate-200'
+                                      }`}
+                                    >
+                                      <AlertTriangle
+                                        className={`h-4 w-4 ${
+                                          rec.level3EmergencyLossClearance.applicable ? 'text-rose-400' : 'text-slate-400'
+                                        }`}
+                                      />
+                                      <span>{rec.level3EmergencyLossClearance.label}</span>
+                                    </div>
+                                    <span
+                                      className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${
+                                        rec.level3EmergencyLossClearance.applicable
+                                          ? 'border-rose-400/40 bg-rose-500/20 text-rose-200'
+                                          : 'border-slate-700 bg-slate-800/80 text-slate-300'
+                                      }`}
+                                    >
+                                      {rec.level3EmergencyLossClearance.applicable
+                                        ? 'Optional Scenario · Human Approval Required'
+                                        : 'Unavailable / Not Needed'}
+                                    </span>
+                                  </div>
+
+                                  {!rec.level3EmergencyLossClearance.applicable ? (
+                                    <p className="mt-2.5 leading-relaxed text-slate-300">
+                                      {rec.level3EmergencyLossClearance.basisSummary}
+                                    </p>
+                                  ) : rec.level3EmergencyLossClearance.insufficientDataReason ? (
+                                    <div className="mt-2.5 space-y-2 text-rose-100/90">
+                                      <p className="leading-relaxed">
+                                        {rec.level3EmergencyLossClearance.insufficientDataReason}
+                                      </p>
+                                      <p className="font-mono text-[11px] text-rose-200 tabular-nums">
+                                        Purchase Cost: {formatCurrency(rec.level3EmergencyLossClearance.purchaseCostPerUnitInr)}/{rec.level3EmergencyLossClearance.unit} · Potential Full Write-Off ({formatNumber(rec.level3EmergencyLossClearance.quantityToClear)} {rec.level3EmergencyLossClearance.unit}):{' '}
+                                        {formatCurrency(rec.level3EmergencyLossClearance.potentialFullWriteOffInr)}
+                                      </p>
+                                    </div>
+                                  ) : (
+                                    rec.level3EmergencyLossClearance.leastLossOption &&
+                                    rec.level3EmergencyLossClearance.deepestClearanceOption && (
+                                      <div className="mt-3 space-y-3">
+                                        <div className="grid grid-cols-2 gap-2 rounded border border-rose-500/25 bg-slate-950/70 p-2.5 font-mono tabular-nums sm:grid-cols-4">
+                                          <div>
+                                            <span className="block text-[10px] text-slate-400">Purchase Cost / unit</span>
+                                            <span className="text-slate-100">
+                                              {formatCurrency(rec.level3EmergencyLossClearance.purchaseCostPerUnitInr)}
+                                            </span>
+                                          </div>
+                                          <div>
+                                            <span className="block text-[10px] text-slate-400">Proposed Price Range</span>
+                                            <span className="text-rose-200">
+                                              {formatCurrency(rec.level3EmergencyLossClearance.leastLossOption.sellingPriceInr)} –{' '}
+                                              {formatCurrency(rec.level3EmergencyLossClearance.deepestClearanceOption.sellingPriceInr)}
+                                            </span>
+                                          </div>
+                                          <div>
+                                            <span className="block text-[10px] text-slate-400">
+                                              Qty to Clear ({rec.level3EmergencyLossClearance.unit})
+                                            </span>
+                                            <span className="text-slate-100">
+                                              {formatNumber(rec.level3EmergencyLossClearance.quantityToClear)}
+                                            </span>
+                                          </div>
+                                          <div>
+                                            <span className="block text-[10px] text-slate-400">Full Unsold Write-Off</span>
+                                            <span className="text-rose-300">
+                                              {formatCurrency(rec.level3EmergencyLossClearance.potentialFullWriteOffInr)}
+                                            </span>
+                                          </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                          <div className="rounded border border-rose-500/30 bg-slate-950/75 p-3">
+                                            <div className="flex items-center justify-between gap-2">
+                                              <span className="font-semibold text-rose-200">
+                                                1. Least-Loss Option (Try First)
+                                              </span>
+                                              <span className="font-mono text-[11px] text-rose-300">
+                                                {rec.level3EmergencyLossClearance.leastLossOption.discountPercent}% off
+                                              </span>
+                                            </div>
+                                            <div className="mt-1.5 space-y-0.5 font-mono text-[11px] tabular-nums text-slate-300">
+                                              <div>
+                                                Selling Price:{' '}
+                                                <strong className="text-slate-100">
+                                                  {formatCurrency(rec.level3EmergencyLossClearance.leastLossOption.sellingPriceInr)}
+                                                </strong>{' '}
+                                                (Loss:{' '}
+                                                <strong className="text-rose-300">
+                                                  {formatCurrency(rec.level3EmergencyLossClearance.leastLossOption.lossPerUnitInr)}/{rec.level3EmergencyLossClearance.unit}
+                                                </strong>)
+                                              </div>
+                                              <div>
+                                                Est. Total Loss:{' '}
+                                                <strong className="text-rose-300">
+                                                  {formatCurrency(rec.level3EmergencyLossClearance.leastLossOption.estimatedTotalLossInr)}
+                                                </strong>{' '}
+                                                vs {formatCurrency(rec.level3EmergencyLossClearance.potentialFullWriteOffInr)} write-off (recovers{' '}
+                                                <strong className="text-emerald-300">
+                                                  {formatCurrency(rec.level3EmergencyLossClearance.leastLossOption.cashRecoveredInr)}
+                                                </strong>)
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          <div className="rounded border border-rose-500/25 bg-slate-950/60 p-3">
+                                            <div className="flex items-center justify-between gap-2">
+                                              <span className="font-semibold text-rose-200">
+                                                2. Deeper Clearance Bound
+                                              </span>
+                                              <span className="font-mono text-[11px] text-rose-300">
+                                                {rec.level3EmergencyLossClearance.deepestClearanceOption.discountPercent}% off
+                                              </span>
+                                            </div>
+                                            <div className="mt-1.5 space-y-0.5 font-mono text-[11px] tabular-nums text-slate-300">
+                                              <div>
+                                                Selling Price:{' '}
+                                                <strong className="text-slate-100">
+                                                  {formatCurrency(rec.level3EmergencyLossClearance.deepestClearanceOption.sellingPriceInr)}
+                                                </strong>{' '}
+                                                (Loss:{' '}
+                                                <strong className="text-rose-300">
+                                                  {formatCurrency(rec.level3EmergencyLossClearance.deepestClearanceOption.lossPerUnitInr)}/{rec.level3EmergencyLossClearance.unit}
+                                                </strong>)
+                                              </div>
+                                              <div>
+                                                Est. Total Loss:{' '}
+                                                <strong className="text-rose-300">
+                                                  {formatCurrency(rec.level3EmergencyLossClearance.deepestClearanceOption.estimatedTotalLossInr)}
+                                                </strong>{' '}
+                                                vs {formatCurrency(rec.level3EmergencyLossClearance.potentialFullWriteOffInr)} write-off (recovers{' '}
+                                                <strong className="text-emerald-300">
+                                                  {formatCurrency(rec.level3EmergencyLossClearance.deepestClearanceOption.cashRecoveredInr)}
+                                                </strong>)
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+
+                                        <p className="text-[11px] leading-relaxed text-rose-100/85">
+                                          {rec.level3EmergencyLossClearance.basisSummary}
+                                        </p>
+                                      </div>
+                                    )
+                                  )}
+
+                                  <p className="mt-2.5 border-t border-rose-500/20 pt-2 text-[11px] font-medium text-rose-200">
+                                    {rec.level3EmergencyLossClearance.approvalNotice}
+                                  </p>
+                                </div>
+                              )}
                             </motion.div>
                           )}
                         </AnimatePresence>

@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-# AI Smart Inventory Expiry and Waste Predictor
+# AI Smart Inventory Expiry and Waste Predictor (`shelf-sense-ai`)
 
 A full-stack grocery inventory management and waste-prediction web application built with React, TypeScript, Node.js, Express, SQLite, and the Google Gemini API.
 
@@ -52,6 +51,3 @@ Quick summary:
 3. Configure `/opt/shelfsense/.env` with `NODE_ENV=production`, `HOST=127.0.0.1`, `PORT=3000`, `DB_PATH=/var/lib/shelfsense/inventory.db`, a 64-char `SESSION_SECRET`, `APP_URL`, `COOKIE_SECURE=true`, and `GEMINI_API_KEY`.
 4. Run via `systemd` (`ExecStart=/usr/bin/node /opt/shelfsense/server.ts`) behind Nginx HTTPS (`proxy_pass http://127.0.0.1:3000`).
 
-=======
-# shelf-sense-ai
->>>>>>> origin/main

@@ -148,6 +148,39 @@ export interface CsvPreviewResponse {
   rows: CsvPreviewRow[];
 }
 
+export interface AiProfitMarkdownLevel {
+  applicable: boolean;
+  label: string;
+  discountPercent: number | null;
+  recommendedPriceInr: number | null;
+  purchaseCostInr: number;
+  expectedProfitPerUnitInr: number | null;
+  guidance: string;
+}
+
+export interface AiEmergencyClearancePoint {
+  discountPercent: number;
+  sellingPriceInr: number;
+  lossPerUnitInr: number;
+  estimatedTotalLossInr: number;
+  cashRecoveredInr: number;
+}
+
+export interface AiEmergencyLossClearance {
+  applicable: boolean;
+  label: 'Emergency Loss-Making Clearance — Last Resort';
+  insufficientDataReason: string | null;
+  purchaseCostPerUnitInr: number;
+  quantityToClear: number;
+  unit: string;
+  leastLossOption: AiEmergencyClearancePoint | null;
+  deepestClearanceOption: AiEmergencyClearancePoint | null;
+  potentialFullWriteOffInr: number;
+  basisSummary: string;
+  requiresHumanApproval: true;
+  approvalNotice: string;
+}
+
 export interface AiProductRecommendation {
   productId: number;
   productName: string;
@@ -157,6 +190,10 @@ export interface AiProductRecommendation {
   suggestedDiscountPercent: number | null;
   merchandisingAction: string;
   reorderGuidance: string;
+  level1NormalMarkdown?: AiProfitMarkdownLevel;
+  level2MinProfitClearance?: AiProfitMarkdownLevel;
+  alternativeActions?: string[];
+  level3EmergencyLossClearance?: AiEmergencyLossClearance;
 }
 
 export interface AiCategoryInsight {

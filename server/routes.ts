@@ -36,7 +36,11 @@ import {
   updateProduct,
   updateUserLastLogin,
 } from './db.ts';
-import { analyzeInventoryWithGemini, GeminiConfigError } from './geminiService.ts';
+import {
+  analyzeInventoryWithGemini,
+  GeminiConfigError,
+  hydrateAnalysisWithThreeLevelPricing,
+} from './geminiService.ts';
 import {
   analyzeProductRisk,
   buildDashboardSummary,
@@ -513,7 +517,17 @@ apiRouter.post('/sales/:id/reverse', (req, res) => {
 apiRouter.get('/ai/analysis', (_req, res) => {
   const today = getTodayDateString();
   const latest = getLatestAiAnalysis(today);
-  res.json({ analysis: latest });
+  if (!latest) {
+    res.json({ analysis: null });
+    return;
+  }
+  const products = listProducts().map((p) => analyzeProductRisk(p, today));
+  res.json({
+    analysis: {
+      ...latest,
+      analysis: hydrateAnalysisWithThreeLevelPricing(latest.analysis, products),
+    },
+  });
 });
 
 apiRouter.post('/ai/analyze', aiRateLimiter, async (_req, res) => {
@@ -561,6 +575,7 @@ apiRouter.get('/reports', (_req, res) => {
     .filter((p) => p.quantity > 0 && (p.predictedUnsoldUnits > 0 || p.wasteRiskScore >= 25))
     .sort((a, b) => b.wasteRiskScore - a.wasteRiskScore || b.estimatedWasteValue - a.estimatedWasteValue);
 
+  const rawLatestAi = getLatestAiAnalysis(today);
   const report: ReportSummary = {
     generatedAt: new Date().toISOString(),
     todayDate: today,
@@ -579,7 +594,12 @@ apiRouter.get('/reports', (_req, res) => {
     },
     highRiskProducts,
     allProductsAtRisk,
-    latestAiAnalysis: getLatestAiAnalysis(today),
+    latestAiAnalysis: rawLatestAi
+      ? {
+          ...rawLatestAi,
+          analysis: hydrateAnalysisWithThreeLevelPricing(rawLatestAi.analysis, analyzed),
+        }
+      : null,
   };
 
   res.json(report);

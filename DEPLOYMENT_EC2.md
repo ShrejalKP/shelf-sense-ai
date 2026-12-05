@@ -6,7 +6,7 @@ This guide walks through deploying **ShelfSense AI** on a single **AWS EC2 Ubunt
 
 ## 1. Prerequisites & Recommended Software
 
-- **AWS EC2 Instance**: Ubuntu Server **24.04 LTS** (or 22.04 LTS), minimum `t3.small` / `t3.micro` (2+ GB RAM recommended during `npm install` and `vite build`).
+- **AWS EC2 Instance**: Ubuntu Server **24.04 LTS** (or 22.04 LTS), minimum `t3.small` / `t3.micro` (2+ GB RAM recommended during `npm ci` and `vite build`).
 - **EBS Storage**: Attach or provision a persistent EBS root/data volume with automated AWS EBS snapshots enabled.
 - **Security Group (Firewall)**:
   - Allow inbound **SSH (`22`)** restricted to your IP.
@@ -15,7 +15,7 @@ This guide walks through deploying **ShelfSense AI** on a single **AWS EC2 Ubunt
   - Do **NOT** open port `3000` publicly.
 - **Node.js Version**: **Node.js 22 LTS (`>= 22.18.0`, e.g., `22.23+`)**.
   - `npm start` executes `NODE_ENV=production node server.ts`, which uses Node 22's built-in TypeScript type stripping (`>= 22.18.0`). Node 18/20 will not run `.ts` entrypoints directly without `tsx`.
-- **Native Build Tools**: `build-essential` and `python3` (required by `better-sqlite3` if compiling from source).
+- **Native Build Tools**: `build-essential` (provides `gcc`, `g++`, and `make`) and `python3` (required by `node-gyp` on Ubuntu to compile `better-sqlite3`'s Linux-compatible native addon if a prebuilt Linux binary is unavailable).
 
 ---
 
@@ -69,16 +69,35 @@ sudo chmod 750 /var/lib/shelfsense
 
 ---
 
-## 4. Upload Code, Install Dependencies & Build
+## 4. Upload Code (ZIP / SCP), Install Dependencies & Build
 
-Clone or copy the project into `/opt/shelfsense`:
+Because this project folder is transferred without a `.git` repository, package the project locally as a ZIP archive and copy it to the EC2 instance with `scp`.
+
+- **Exclude from the deployment ZIP**: `node_modules/`, `dist/`, `.env` (and any `.env.*` other than `.env.example`), `data/`, `backups/`, `*.db*`, and any `.pem`/`.key` credentials.
+- **Include in the deployment ZIP**: `package.json`, `package-lock.json`, `server.ts`, `server/`, `shared/`, `src/`, `index.html`, `tsconfig.json`, `vite.config.ts`, and `.env.example`.
+
+> **Why `node_modules/` and `dist/` must be excluded**: `npm ci --include=dev` must run directly on the Ubuntu EC2 server—never reuse a Windows `node_modules/` folder. `better-sqlite3` is a native C++ Node.js addon, so it must install or compile its Linux-compatible native module on Ubuntu (using `build-essential` and `python3`), and `npm run build` must generate a fresh `dist/` bundle on the server.
 
 ```bash
-sudo -u shelfsense git clone <YOUR_REPO_URL> /opt/shelfsense
+# On your local machine (example using PowerShell or bash + scp):
+scp -i /path/to/your-ec2-key.pem shelfsense_aifinal.zip ubuntu@<EC2_PUBLIC_IP>:/tmp/shelfsense.zip
+```
+
+Then extract the archive into `/opt/shelfsense` on the EC2 server, run a reproducible install from `package-lock.json`, and build the frontend:
+
+```bash
+# Extract into /opt/shelfsense and remove the temporary archive
+sudo unzip -o /tmp/shelfsense.zip -d /opt/shelfsense -x "node_modules/*" "dist/*" ".env" ".env.*" "data/*" "backups/*" "*.db*"
+sudo rm -f /tmp/shelfsense.zip
+
+# Ensure package.json, package-lock.json, and server.ts are directly inside /opt/shelfsense
+# (If the ZIP extracted into a nested subfolder such as /opt/shelfsense/shelfsense_aifinal, move its contents up to /opt/shelfsense/)
+sudo chown -R shelfsense:shelfsense /opt/shelfsense
 cd /opt/shelfsense
 
-# Install dependencies (the repository uses bun.lock rather than package-lock.json, so use npm install)
-sudo -u shelfsense npm install --include=dev
+# Install locked dependencies from package-lock.json on Ubuntu
+# (Installs/compiles the Linux-compatible better-sqlite3 native module for Node.js >= 22.18.0)
+sudo -u shelfsense npm ci --include=dev
 
 # Build the React/Vite production frontend into /opt/shelfsense/dist
 sudo -u shelfsense npm run build
@@ -274,13 +293,21 @@ sudo journalctl -u shelfsense -n 30 --no-pager
    ```bash
    sudo -u shelfsense sqlite3 /var/lib/shelfsense/inventory.db ".backup '/var/lib/shelfsense/backups/pre-update-$(date +%F-%H%M%S).db'"
    ```
-2. Pull new code and rebuild:
+2. Upload the updated ZIP archive (excluding `.env`, `node_modules/`, `dist/`, `data/`, `backups/`, `*.db*`, and credentials), extract it without overwriting `/opt/shelfsense/.env` or touching `/var/lib/shelfsense/inventory.db`, and rebuild:
    ```bash
+   # On your local machine:
+   scp -i /path/to/your-ec2-key.pem shelfsense_aifinal.zip ubuntu@<EC2_PUBLIC_IP>:/tmp/shelfsense.zip
+
+   # On the EC2 server:
+   sudo unzip -o /tmp/shelfsense.zip -d /opt/shelfsense -x ".env" ".env.*" "data/*" "backups/*" "*.db*" "node_modules/*" "dist/*"
+   sudo rm -f /tmp/shelfsense.zip
+   sudo chown -R shelfsense:shelfsense /opt/shelfsense
+
    cd /opt/shelfsense
-   sudo -u shelfsense git pull --ff-only
-   sudo -u shelfsense npm install --include=dev
+   sudo -u shelfsense npm ci --include=dev
    sudo -u shelfsense npm run build
    ```
+   *(If you later initialize a Git remote for `/opt/shelfsense`, you can replace the `scp`/`unzip` steps above with `sudo -u shelfsense git pull --ff-only`.)*
 3. Restart via `systemd` (`SIGTERM` triggers clean HTTP + SQLite WAL checkpoint shutdown):
    ```bash
    sudo systemctl restart shelfsense
